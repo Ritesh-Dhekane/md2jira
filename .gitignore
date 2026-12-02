@@ -5,3 +5,4 @@ node_modules
 md2jira.config.json
 .md2jira-state.json
 .DS_Store
+tickets/
