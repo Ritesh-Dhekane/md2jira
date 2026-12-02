@@ -20,7 +20,7 @@ export function parse(md, points = DEFAULT_POINTS) {
 
     const heading = line.match(/^## (.+)$/);
     if (heading) {
-      epic = { title: heading[1].replace(/\s*\(\d+ days?\)$/, "").trim(), goal: "", tickets: [] };
+      epic = { title: heading[1].replace(/\s*\(\d+ days?\)$/, "").trim(), goal: "", labels: [], tickets: [] };
       epics.push(epic);
       ticket = null;
       continue;
@@ -42,16 +42,22 @@ export function parse(md, points = DEFAULT_POINTS) {
         points: hasSize ? points[sized[2]] : null,
         text: bullet[2],
         ac: [],
+        steps: [],
+        labels: [],
       };
       epic.tickets.push(ticket);
       continue;
     }
 
-    const criterion = line.match(/^\s+- AC: (.+)/);
-    if (criterion && ticket) {
-      ticket.ac.push(criterion[1]);
-    } else if (line && !ticket && !epic.goal && !line.startsWith("-")) {
-      epic.goal = line.replace(/^Goal: /, "");
+    const sub = line.match(/^\s+- (AC|Do|Labels): (.+)/);
+    if (sub && ticket) {
+      if (sub[1] === "AC") ticket.ac.push(sub[2]);
+      else if (sub[1] === "Do") ticket.steps.push(sub[2]);
+      else ticket.labels = sub[2].split(",").map((l) => l.trim());
+    } else if (line && !ticket && !line.startsWith("-")) {
+      const labels = line.match(/^Labels: (.+)/);
+      if (labels) epic.labels = labels[1].split(",").map((l) => l.trim());
+      else epic.goal += (epic.goal ? "\n" : "") + line.replace(/^Goal: /, "");
     }
   }
 

@@ -78,7 +78,7 @@ export async function importPlan({ jira, epics, project, epicType, ticketType, s
     let epicKey = state[epic.title];
     if (!epicKey) {
       if (made >= max) break;
-      const r = await create({ issuetype: { name: epicName }, summary: epic.title, description: epicDescription(epic) });
+      const r = await create({ issuetype: { name: epicName }, summary: epic.title, description: epicDescription(epic), labels: epic.labels });
       epicKey = state[epic.title] = r.key;
       save();
       made++;
@@ -92,7 +92,7 @@ export async function importPlan({ jira, epics, project, epicType, ticketType, s
       }
       if (made >= max) return made;
       const r = await create(
-        { issuetype: { name: ticketName }, summary: t.title, parent: { key: epicKey }, description: ticketDescription(t) },
+        { issuetype: { name: ticketName }, summary: t.title, parent: { key: epicKey }, description: ticketDescription(t), labels: t.labels },
         t.points,
       );
       state[id] = r.key;
