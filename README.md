@@ -22,7 +22,8 @@ Goal: visitors can see the menu.
 - `## Title` is an epic. A trailing `(N days)` is dropped.
 - The first plain line under it is the epic description (`Goal:` is stripped).
 - `- **Title (M).** text` is a ticket under that epic. `M` becomes story points when it is a key of `points`.
-- `  - AC: …` lines become the "Acceptance criteria" list.
+- `  - AC: …` lines become the "Acceptance criteria" list, `  - Do: …` lines a "What to do" list.
+- `Labels: a, b` under an epic, or `  - Labels: a, b` under a ticket, sets Jira labels.
 - Sections with no tickets are ignored, and `---` ends the current epic.
 
 ## Setup
@@ -56,6 +57,16 @@ node bin/md2jira.mjs plan.md --apply                    # everything
 | `--max N` | Stop after creating N issues. |
 | `--config file` | Config path (default `md2jira.config.json` in the current folder). |
 | `--state file` | Where created keys are remembered (default `.md2jira-state.json`). |
+
+### Several Jira projects
+
+Keep one folder per project under `tickets/` (git-ignored), each with its own `plan.md`,
+`md2jira.config.json` and state file. Credentials stay in the repo root's `.env`, which is used when the
+folder has none. Switch projects by switching folders:
+
+```sh
+cd tickets/my-project && node ../../bin/md2jira.mjs plan.md
+```
 
 Re-running skips anything already in the state file, so it never creates duplicates. Edits to a ticket that
 was already created are not pushed to Jira.

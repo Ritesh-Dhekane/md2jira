@@ -15,11 +15,14 @@ if (!file || args.includes("--help")) {
   process.exit(file ? 0 : 1);
 }
 
-// .env in the current folder; never overrides variables already set.
-try {
-  process.loadEnvFile(".env");
-} catch {
-  /* no .env file: use the real environment */
+// .env in the current folder, then the repo root's (shared credentials for tickets/<project>/ folders).
+// Neither overrides variables already set.
+for (const envFile of [".env", new URL("../.env", import.meta.url)]) {
+  try {
+    process.loadEnvFile(envFile);
+  } catch {
+    /* no .env file there: use the real environment */
+  }
 }
 
 const configPath = resolve(flag("--config") ?? "md2jira.config.json");

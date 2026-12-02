@@ -39,6 +39,15 @@ test("ticket without description or criteria still gets a description", () => {
   assert.equal(d.content[0].content[0].text, "Bare ticket");
 });
 
+test("Do: steps, Labels: and multi-line epic goals", () => {
+  const [epic] = parse("## E\nGoal: first\nsecond\nLabels: a, b\n- **T (S).** text\n  - Do: step one\n  - AC: done\n  - Labels: x");
+  assert.equal(epic.goal, "first\nsecond");
+  assert.deepEqual(epic.labels, ["a", "b"]);
+  const [t] = epic.tickets;
+  assert.deepEqual([t.steps, t.ac, t.labels], [["step one"], ["done"], ["x"]]);
+  assert.equal(ticketDescription(t).content[1].content[0].text, "What to do");
+});
+
 test("--only matches whole epic names, not prefixes of longer ones", () => {
   assert.equal(matchesOnly("E1 Foundation", "E1"), true);
   assert.equal(matchesOnly("E10 Payments", "E1"), false);

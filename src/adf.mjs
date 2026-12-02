@@ -6,11 +6,12 @@ const bullets = (items) => ({
   content: items.map((i) => ({ type: "listItem", content: [paragraph(i)] })),
 });
 
-export const epicDescription = (epic) => doc(paragraph(epic.goal || epic.title));
+export const epicDescription = (epic) => doc(...(epic.goal || epic.title).split("\n").map(paragraph));
 
 export function ticketDescription(ticket) {
   const parts = [];
   if (ticket.text) parts.push(paragraph(ticket.text));
+  if (ticket.steps?.length) parts.push(paragraph("What to do"), bullets(ticket.steps));
   if (ticket.ac.length) parts.push(paragraph("Acceptance criteria"), bullets(ticket.ac));
   return doc(...(parts.length ? parts : [paragraph(ticket.title)]));
 }
