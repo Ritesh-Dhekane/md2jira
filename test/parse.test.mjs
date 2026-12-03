@@ -54,3 +54,13 @@ test("--only matches whole epic names, not prefixes of longer ones", () => {
   assert.equal(matchesOnly("Storefront", "storefront"), true);
   assert.equal(matchesOnly("Anything", undefined), true);
 });
+
+test("checkboxes become a Jira task list and Due: sets the due date", () => {
+  const [epic] = parse("## E\n- **Study.** text\n  - [ ] unit 1\n  - [x] unit 2\n  - Due: 2026-12-04");
+  const t = epic.tickets[0];
+  assert.equal(t.due, "2026-12-04");
+  assert.deepEqual(t.checks, [{ text: "unit 1", done: false }, { text: "unit 2", done: true }]);
+  const list = ticketDescription(t).content.find((n) => n.type === "taskList");
+  assert.deepEqual(list.content.map((i) => i.attrs.state), ["TODO", "DONE"]);
+  assert.equal(list.content[1].content[0].text, "unit 2");
+});
