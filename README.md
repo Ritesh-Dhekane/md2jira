@@ -23,6 +23,7 @@ Goal: visitors can see the menu.
 - The first plain line under it is the epic description (`Goal:` is stripped).
 - `- **Title (M).** text` is a ticket under that epic. `M` becomes story points when it is a key of `points`.
 - `  - AC: …` lines become the "Acceptance criteria" list, `  - Do: …` lines a "What to do" list.
+- `  - [ ] text` lines become Jira checkboxes (`[x]` = ticked), and `  - Due: 2026-12-04` sets the due date.
 - `Labels: a, b` under an epic, or `  - Labels: a, b` under a ticket, sets Jira labels.
 - Sections with no tickets are ignored, and `---` ends the current epic.
 
