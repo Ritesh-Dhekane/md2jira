@@ -25,7 +25,7 @@ export function createClient({ site, email, token }) {
  * Creates the epics and their tickets. Anything already in the state file is skipped,
  * so a re-run (or a run after `--max`) never creates duplicates.
  */
-export async function importPlan({ jira, epics, project, epicType, ticketType, statePath, max = Infinity, fixPoints = false, log = console.log }) {
+export async function importPlan({ jira, epics, project, epicType, ticketType, statePath, max = Infinity, fixPoints = false, update = false, log = console.log }) {
   const state = existsSync(statePath) ? JSON.parse(readFileSync(statePath, "utf8")) : {};
   const save = () => writeFileSync(statePath, JSON.stringify(state, null, 2));
 
@@ -73,12 +73,26 @@ export async function importPlan({ jira, epics, project, epicType, ticketType, s
     return issue;
   }
 
+  // --update: overwrite an already-created issue with what the plan says now.
+  async function overwrite(key, fields, points) {
+    await jira(`/issue/${key}`, { method: "PUT", body: JSON.stringify({ fields }) });
+    await setPoints(key, points);
+    updated++;
+    log(`~ ${key} ${fields.summary}`);
+  }
+
   let made = 0;
+  let updated = 0;
   for (const epic of epics) {
     let epicKey = state[epic.title];
+    const epicFields = { summary: epic.title, description: epicDescription(epic), labels: epic.labels ?? [] };
+    if (epicKey && update) {
+      if (made + updated >= max) break;
+      await overwrite(epicKey, epicFields);
+    }
     if (!epicKey) {
-      if (made >= max) break;
-      const r = await create({ issuetype: { name: epicName }, summary: epic.title, description: epicDescription(epic), labels: epic.labels });
+      if (made + updated >= max) break;
+      const r = await create({ issuetype: { name: epicName }, ...epicFields });
       epicKey = state[epic.title] = r.key;
       save();
       made++;
@@ -86,20 +100,39 @@ export async function importPlan({ jira, epics, project, epicType, ticketType, s
     }
     for (const t of epic.tickets) {
       const id = `${epic.title}/${t.title}`;
+      const fields = { summary: t.title, description: ticketDescription(t), labels: t.labels ?? [] };
       if (state[id]) {
-        if (fixPoints) await setPoints(state[id], t.points);
+        if (update) {
+          if (made + updated >= max) return { made, updated };
+          await overwrite(state[id], { ...fields, duedate: t.due ?? null }, t.points);
+        } else if (fixPoints) await setPoints(state[id], t.points);
         continue;
       }
-      if (made >= max) return made;
-      const r = await create(
-        { issuetype: { name: ticketName }, summary: t.title, parent: { key: epicKey }, description: ticketDescription(t), labels: t.labels, ...(t.due && { duedate: t.due }) },
-        t.points,
-      );
+      if (made + updated >= max) return { made, updated };
+      const r = await create({ issuetype: { name: ticketName }, parent: { key: epicKey }, ...fields, ...(t.due && { duedate: t.due }) }, t.points);
       state[id] = r.key;
       save();
       made++;
       log(`  ${r.key} ${t.title}${t.points != null ? ` [${t.points} pt]` : ""}`);
     }
   }
-  return made;
+  return { made, updated };
+}
+
+const taskStates = (node) => (node?.type === "taskItem" ? [node.attrs?.state] : (node?.content ?? []).flatMap(taskStates));
+
+/** Every issue matching the JQL, with how many of its description checkboxes are ticked. */
+export async function readIssues(jira, jql) {
+  const issues = [];
+  let nextPageToken;
+  do {
+    const body = { jql, fields: ["summary", "status", "duedate", "labels", "parent", "description"], maxResults: 100, nextPageToken };
+    const page = await jira("/search/jql", { method: "POST", body: JSON.stringify(body) });
+    issues.push(...page.issues);
+    nextPageToken = page.nextPageToken;
+  } while (nextPageToken);
+  return issues.map(({ key, fields: f }) => {
+    const states = taskStates(f.description);
+    return { key, summary: f.summary, status: f.status?.name, due: f.duedate, labels: f.labels, parent: f.parent?.key, done: states.filter((s) => s === "DONE").length, checks: states.length };
+  });
 }
