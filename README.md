@@ -24,6 +24,8 @@ Goal: visitors can see the menu.
 - `- **Title (M).** text` is a ticket under that epic. `M` becomes story points when it is a key of `points`.
 - `  - AC: …` lines become the "Acceptance criteria" list, `  - Do: …` lines a "What to do" list.
 - `  - [ ] text` lines become Jira checkboxes (`[x]` = ticked), and `  - Due: 2026-12-04` sets the due date.
+- `  - Part: heading` starts a new headed checklist for the checkboxes after it, and `  - Start: 2026-12-01`
+  sets the start date (the space needs a "Start date" field).
 - `Labels: a, b` under an epic, or `  - Labels: a, b` under a ticket, sets Jira labels.
 - Sections with no tickets are ignored, and `---` ends the current epic.
 

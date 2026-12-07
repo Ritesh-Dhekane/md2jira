@@ -37,6 +37,7 @@ export async function importPlan({ jira, epics, project, epicType, ticketType, s
 
   const fields = await jira("/field");
   const pointsField = fields.find((f) => /^story point/i.test(f.name));
+  const startField = fields.find((f) => /^start date$/i.test(f.name));
   // "create": send points with the new issue. "edit": the create screen lacks the field, so set it
   // right after creating. "none": the field cannot be set at all.
   let mode = pointsField ? "create" : "none";
@@ -101,6 +102,8 @@ export async function importPlan({ jira, epics, project, epicType, ticketType, s
     for (const t of epic.tickets) {
       const id = `${epic.title}/${t.title}`;
       const fields = { summary: t.title, description: ticketDescription(t), labels: t.labels ?? [] };
+      if (startField && (t.start || update)) fields[startField.id] = t.start ?? null;
+      if (t.start && !startField) log(`! No "Start date" field in this space: start date skipped for ${t.title}`);
       if (state[id]) {
         if (update) {
           if (made + updated >= max) return { made, updated };
