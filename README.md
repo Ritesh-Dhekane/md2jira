@@ -24,6 +24,8 @@ Goal: visitors can see the menu.
 - `- **Title (M).** text` is a ticket under that epic. `M` becomes story points when it is a key of `points`.
 - `  - AC: …` lines become the "Acceptance criteria" list, `  - Do: …` lines a "What to do" list.
 - `  - [ ] text` lines become Jira checkboxes (`[x]` = ticked), and `  - Due: 2026-12-04` sets the due date.
+- `  - Part: heading` starts a new headed checklist for the checkboxes after it, and `  - Start: 2026-12-01`
+  sets the start date (the space needs a "Start date" field).
 - `Labels: a, b` under an epic, or `  - Labels: a, b` under a ticket, sets Jira labels.
 - Sections with no tickets are ignored, and `---` ends the current epic.
 
@@ -54,6 +56,7 @@ node bin/md2jira.mjs plan.md --apply                    # everything
 |---|---|
 | `--apply` | Actually create the issues. Without it nothing is written. |
 | `--only "text"` | Only the epic whose title is, or starts with, the text as whole words (`E1` does not match `E10`). |
+| `--update` | Also overwrite tickets (not epics) created by an earlier run with what the plan says now (summary, description, checkboxes, due date, labels, points). The dry run lists them. |
 | `--fix-points` | Also set story points on tickets created by an earlier run. |
 | `--max N` | Stop after creating N issues. |
 | `--config file` | Config path (default `md2jira.config.json` in the current folder). |
@@ -70,7 +73,18 @@ cd tickets/my-project && node ../../bin/md2jira.mjs plan.md
 ```
 
 Re-running skips anything already in the state file, so it never creates duplicates. Edits to a ticket that
-was already created are not pushed to Jira.
+was already created are pushed to Jira only with `--update`. It replaces the description, so boxes ticked in
+Jira are reset to the plan's `[ ]` / `[x]`: check them with `--read` first. Keys are remembered by epic and
+ticket title, so a renamed ticket is created as a new one.
+
+### Read
+
+```sh
+node bin/md2jira.mjs --read                                        # every issue in the space
+node bin/md2jira.mjs --read --jql "project = LIFE AND labels = mca ORDER BY duedate"
+```
+
+Prints `key | status | due date | ticked checkboxes | summary` per issue. It only reads.
 
 ## Notes
 
