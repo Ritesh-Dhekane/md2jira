@@ -64,3 +64,15 @@ test("checkboxes become a Jira task list and Due: sets the due date", () => {
   assert.deepEqual(list.content.map((i) => i.attrs.state), ["TODO", "DONE"]);
   assert.equal(list.content[1].content[0].text, "unit 2");
 });
+
+test("Part: lines start headed checklists and Start: sets the start date", () => {
+  const [epic] = parse("## E\n- **Study.** text\n  - Start: 2026-12-07\n  - Part: Part 1\n  - [ ] a\n  - [ ] b\n  - Part: Part 2\n  - [ ] c");
+  const t = epic.tickets[0];
+  assert.equal(t.start, "2026-12-07");
+  const nodes = ticketDescription(t).content;
+  const heads = nodes.filter((n) => n.type === "paragraph").map((n) => n.content[0].text);
+  assert.deepEqual(heads, ["text", "Part 1", "Part 2"]);
+  const lists = nodes.filter((n) => n.type === "taskList");
+  assert.deepEqual(lists.map((l) => l.content.length), [2, 1]);
+  assert.notEqual(lists[0].attrs.localId, lists[1].attrs.localId);
+});
