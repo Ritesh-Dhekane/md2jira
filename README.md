@@ -56,7 +56,7 @@ node bin/md2jira.mjs plan.md --apply                    # everything
 |---|---|
 | `--apply` | Actually create the issues. Without it nothing is written. |
 | `--only "text"` | Only the epic whose title is, or starts with, the text as whole words (`E1` does not match `E10`). |
-| `--update` | Also overwrite tickets created by an earlier run with what the plan says now (summary, description, checkboxes, due date, labels, points). The dry run lists them. |
+| `--update` | Also overwrite tickets (not epics) created by an earlier run with what the plan says now (summary, description, checkboxes, due date, labels, points). The dry run lists them. |
 | `--fix-points` | Also set story points on tickets created by an earlier run. |
 | `--max N` | Stop after creating N issues. |
 | `--config file` | Config path (default `md2jira.config.json` in the current folder). |

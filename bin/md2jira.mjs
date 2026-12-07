@@ -66,7 +66,7 @@ if (reading) {
     if (update && existsSync(statePath)) {
       const state = JSON.parse(readFileSync(statePath, "utf8"));
       for (const e of epics) {
-        for (const id of [e.title, ...e.tickets.map((t) => `${e.title}/${t.title}`)]) if (state[id]) console.log(`  would update ${state[id]} ${id}`);
+        for (const id of e.tickets.map((t) => `${e.title}/${t.title}`)) if (state[id]) console.log(`  would update ${state[id]} ${id}`);
       }
     }
     console.log(`Dry run only. Add --apply to ${update ? "create and update" : "create"} them in Jira.`);

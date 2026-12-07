@@ -74,7 +74,8 @@ export async function importPlan({ jira, epics, project, epicType, ticketType, s
     return issue;
   }
 
-  // --update: overwrite an already-created issue with what the plan says now.
+  // --update: overwrite an already-created ticket with what the plan says now. Epics are left alone:
+  // several plan files can share one epic.
   async function overwrite(key, fields, points) {
     await jira(`/issue/${key}`, { method: "PUT", body: JSON.stringify({ fields }) });
     await setPoints(key, points);
@@ -86,14 +87,9 @@ export async function importPlan({ jira, epics, project, epicType, ticketType, s
   let updated = 0;
   for (const epic of epics) {
     let epicKey = state[epic.title];
-    const epicFields = { summary: epic.title, description: epicDescription(epic), labels: epic.labels ?? [] };
-    if (epicKey && update) {
-      if (made + updated >= max) break;
-      await overwrite(epicKey, epicFields);
-    }
     if (!epicKey) {
       if (made + updated >= max) break;
-      const r = await create({ issuetype: { name: epicName }, ...epicFields });
+      const r = await create({ issuetype: { name: epicName }, summary: epic.title, description: epicDescription(epic), labels: epic.labels });
       epicKey = state[epic.title] = r.key;
       save();
       made++;
