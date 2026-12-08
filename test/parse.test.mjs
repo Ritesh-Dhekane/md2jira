@@ -76,3 +76,22 @@ test("Part: lines start headed checklists and Start: sets the start date", () =>
   assert.deepEqual(lists.map((l) => l.content.length), [2, 1]);
   assert.notEqual(lists[0].attrs.localId, lists[1].attrs.localId);
 });
+
+import { parseKeys, pickTransition, textToAdf } from "../src/actions.mjs";
+
+test("expands key ranges and lists", () => {
+  assert.deepEqual(parseKeys("AC-1..AC-3,ac-9"), ["AC-1", "AC-2", "AC-3", "AC-9"]);
+  assert.deepEqual(parseKeys("AC-4..6"), ["AC-4", "AC-5", "AC-6"]);
+  assert.throws(() => parseKeys("AC-5..AC-2"), /backwards/);
+  assert.throws(() => parseKeys("nope"), /Not an issue key/);
+});
+
+test("picks the transition by target status, case-insensitive", () => {
+  const ts = [{ id: "11", name: "To Do", to: { name: "To Do" } }, { id: "2", name: "Ready for QA", to: { name: "Ready for QA" } }];
+  assert.equal(pickTransition(ts, "ready for qa"), "2");
+  assert.throws(() => pickTransition(ts, "Done"), /choices: To Do, Ready for QA/);
+});
+
+test("turns comment text into paragraphs", () => {
+  assert.equal(textToAdf("a\n\nb").content.length, 2);
+});

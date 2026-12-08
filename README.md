@@ -86,6 +86,20 @@ node bin/md2jira.mjs --read --jql "project = LIFE AND labels = mca ORDER BY dued
 
 Prints `key | status | due date | ticked checkboxes | summary` per issue. It only reads.
 
+### Move, assign, comment
+
+```sh
+node bin/md2jira.mjs --board AC-1..AC-20 --apply              # backlog -> board (--backlog for the reverse)
+node bin/md2jira.mjs --status AC-21..AC-25 "Ready for QA" --apply
+node bin/md2jira.mjs --assign AC-21,AC-30 me --apply          # me, none, a name/email (one match) or an account id
+node bin/md2jira.mjs --comments AC-21                         # read comments as plain text
+node bin/md2jira.mjs --comment AC-21 "Fixed on dev." --apply
+```
+
+Keys are a comma list and/or ranges (`AC-1..AC-5` or `AC-1..5`). Without `--apply` these commands only say
+what they would do. The board is found from the space; set `"boardId"` in `md2jira.config.json` if the
+space has several. Board moves show in Jira after a few seconds.
+
 ## Notes
 
 - Works with team-managed and company-managed Jira Cloud spaces. Tickets are linked to their epic with the

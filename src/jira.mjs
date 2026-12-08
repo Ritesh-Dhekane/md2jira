@@ -5,7 +5,8 @@ export function createClient({ site, email, token }) {
   const auth = "Basic " + Buffer.from(`${email}:${token}`).toString("base64");
   return async function jira(path, init = {}) {
     for (let attempt = 1; attempt <= 4; attempt++) {
-      const res = await fetch(`https://${site}/rest/api/3${path}`, {
+      // Paths starting with /rest/ (e.g. the agile API) are used as given.
+      const res = await fetch(`https://${site}${path.startsWith("/rest/") ? "" : "/rest/api/3"}${path}`, {
         ...init,
         headers: { Authorization: auth, "Content-Type": "application/json", Accept: "application/json" },
       });
