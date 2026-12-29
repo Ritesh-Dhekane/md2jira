@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>md2jira: Markdown plan to Jira epics and tickets</title>
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="md2jira" />
+<meta property="og:title" content="md2jira: Markdown plan to Jira tickets" />
+<meta property="og:description" content="Write your plan once in Markdown, then create every Jira epic and ticket in one go." />
+<meta property="og:url" content="https://ritesh-dhekane.github.io/md2jira/" />
+<meta property="og:image" content="https://ritesh-dhekane.github.io/md2jira/og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="md2jira: Markdown plan to Jira tickets" />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="description" content="Write your plan once in Markdown, dry-run it, then create every Jira Cloud epic and ticket in one go. Zero dependencies, MIT licensed.">
 <meta name="theme-color" content="#0b1220">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Cpath d='M8 22V10l8 8 8-8v12' fill='none' stroke='white' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -40,7 +50,9 @@ nav.links a:hover{background:var(--panel);color:var(--ink)}
 .hero p{max-width:640px;margin:0 auto 26px;color:var(--mut);font-size:20px}
 .cmd{display:inline-flex;align-items:center;gap:10px;background:var(--code);color:var(--code-ink);padding:10px 12px 10px 16px;border-radius:12px;font-size:15px;max-width:100%}
 .cmd code{overflow:auto;white-space:nowrap}
-.cmd button{border:0;border-radius:8px;padding:6px 10px;background:#1e293b;color:#e2e8f0;cursor:pointer;font:600 13px system-ui}
+.copy{border:0;border-radius:8px;padding:6px 10px;background:#1e293b;color:#e2e8f0;cursor:pointer;font:600 13px system-ui}
+.prompt .bar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;font-weight:700}
+.prompt pre{margin:0;background:var(--code);color:var(--code-ink);padding:16px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .cta{display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap}
 .btn{display:inline-block;padding:11px 18px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .btn.p{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -69,7 +81,7 @@ section>.wrap>p.lead{color:var(--mut);margin:0 0 22px;max-width:680px}
 .step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;counter-increment:s}
 .step::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;margin-bottom:10px}
 .step h3{margin:0 0 4px;font-size:18px}.step p{margin:0;color:var(--mut);font-size:15px}
-pre.block{background:var(--code);color:var(--code-ink);border-radius:12px;padding:16px;overflow:auto;font-size:14px;line-height:1.6;margin:10px 0 16px}
+.two>*,.demo>*{min-width:0}pre.block{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);color:var(--code-ink);border-radius:12px;padding:16px;overflow:auto;font-size:14px;line-height:1.6;margin:10px 0 16px}
 table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
 th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
@@ -90,8 +102,8 @@ footer{border-top:1px solid var(--line);padding:28px 0 44px;color:var(--mut);fon
 <header class="top"><div class="wrap">
   <a class="logo" href="#top"><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 12V4l6 6 6-6v8" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></i>md2jira</a>
   <nav class="links" aria-label="Page sections">
-    <a href="#quickstart">Quick start</a><a href="#format">Plan format</a><a class="hide" href="#options">Options</a><a class="hide" href="#faq">FAQ</a>
-    <a href="https://github.com/Ritesh-Dhekane/md2jira" target="_blank" rel="noopener">GitHub</a>
+    <a href="#prompt">Agent prompt</a><a class="hide" href="#quickstart">Quick start</a><a class="hide" href="#format">Plan format</a><a class="hide" href="#options">Options</a><a class="hide" href="#faq">FAQ</a>
+    <a class="hide" href="https://github.com/Ritesh-Dhekane/md2jira" target="_blank" rel="noopener">GitHub</a>
   </nav>
   <button id="theme" type="button" aria-label="Switch colour theme">Theme</button>
 </div></header>
@@ -101,8 +113,8 @@ footer{border-top:1px solid var(--line);padding:28px 0 44px;color:var(--mut);fon
   <div class="hero">
     <h1>Plan in Markdown.<br><em>Ship it to Jira.</em></h1>
     <p>Write your epics and tickets once as a plain Markdown file. Dry-run it, then create everything in Jira Cloud in one go, with acceptance criteria and story points.</p>
-    <div class="cmd"><code id="cmdtext">node bin/md2jira.mjs plan.md</code><button id="copy" type="button">Copy</button></div>
-    <div class="cta"><a class="btn p" href="#quickstart">Quick start</a><a class="btn" href="https://github.com/Ritesh-Dhekane/md2jira" target="_blank" rel="noopener">View on GitHub</a></div>
+    <div class="cmd"><code id="cmdtext">node bin/md2jira.mjs plan.md</code><button class="copy" type="button" data-copy="cmdtext">Copy</button></div>
+    <div class="cta"><a class="btn p" href="#prompt">Set up with your agent</a><a class="btn" href="#quickstart">Quick start</a><a class="btn" href="https://github.com/Ritesh-Dhekane/md2jira" target="_blank" rel="noopener">View on GitHub</a></div>
   </div>
 
   <div class="demo" aria-label="Animated example of a Markdown plan turning into Jira issues">
@@ -122,9 +134,31 @@ footer{border-top:1px solid var(--line);padding:28px 0 44px;color:var(--mut);fon
   </div>
 </div></section>
 
+<section id="prompt"><div class="wrap">
+  <h2 class="s">Prompt for your agent</h2>
+  <p class="lead">Use Claude Code, Codex, Cursor or another coding agent? Paste this and it does the setup, writes the plan with you and runs it.</p>
+  <div class="pane prompt"><div class="bar"><span>Prompt</span><button class="copy" type="button" data-copy="prompttext">Copy prompt</button></div><pre class="mono" id="prompttext">Set up md2jira for me and use it to turn my plan into Jira issues. It is a command-line tool that creates Jira Cloud epics and tickets from a Markdown plan: https://github.com/Ritesh-Dhekane/md2jira
+
+Rules for the whole job:
+- Never run a command with --apply unless I have just said yes to that exact step.
+- Never ask me to paste my API token in this chat, and never open or print .env after I have filled it in.
+
+Steps:
+1. Check that git and Node 22 or newer are installed. If something is missing, tell me what to install and stop.
+2. Clone https://github.com/Ritesh-Dhekane/md2jira into a folder outside my current project, for example ~/tools/md2jira. If it is already there, run git pull instead. There are no packages to install. Read README.md and examples/plan.md.
+3. Ask me for my Jira site (like your-team.atlassian.net), the space key (like ABC), and what the space calls its epics and tickets (usually Epic and Story, or Task). Create the folder tickets/&lt;space key&gt;/ inside md2jira, copy md2jira.config.example.json there as md2jira.config.json, and fill it in.
+4. Ask me for the plan: a file, some notes, or just the idea. Write it as plan.md in that folder, in the format from the README. Show it to me and change it until I am happy.
+5. In that folder, do a dry run: node ../../bin/md2jira.mjs plan.md. It writes nothing to Jira. Show me the epics and tickets it found and fix the plan if any are missing.
+6. Copy .env.example to .env in the md2jira folder, unless .env already exists. Tell me its full path and ask me to fill in JIRA_EMAIL and JIRA_TOKEN myself. The token comes from https://id.atlassian.com/manage-profile/security/api-tokens ("Create API token", not the one with scopes, with a short expiry). Wait until I say it is done.
+7. Check the connection by reading only: node ../../bin/md2jira.mjs --read. If it fails, explain the error and help me fix it.
+8. Ask me for a yes, then create two real issues as a test: node ../../bin/md2jira.mjs plan.md --apply --only "&lt;title of the first epic&gt;" --max 2. Ask me to look at them in Jira.
+9. Ask me for a yes again, then create the rest: node ../../bin/md2jira.mjs plan.md --apply. Tell me what was created. Keep the .md2jira-state.json file: it stops a later run from creating duplicates.</pre></div>
+  <div class="note">You type the token into <code>.env</code> yourself, and nothing is created in Jira until you say yes.</div>
+</div></section>
+
 <section id="quickstart"><div class="wrap">
   <h2 class="s">Quick start</h2>
-  <p class="lead">Node 22 or newer. Nothing to install.</p>
+  <p class="lead">Or set it up by hand. Node 22 or newer, no packages to install.</p>
   <div class="two"><div>
     <h3>1. Get the code</h3>
 <pre class="block">git clone https://github.com/Ritesh-Dhekane/md2jira
@@ -215,12 +249,14 @@ Sections without tickets are skipped.</pre>
     var dark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches);
     var n=dark?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('m2j-theme',n)}catch(e){}
   };
-  var copy=d.getElementById('copy');
-  copy.onclick=function(){
-    var txt=d.getElementById('cmdtext').textContent;
-    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){copy.textContent='Copied'},function(){copy.textContent='Press Ctrl+C'});
-    setTimeout(function(){copy.textContent='Copy'},1600);
-  };
+  d.querySelectorAll('.copy').forEach(function(b){
+    var label=b.textContent;
+    b.onclick=function(){
+      var el=d.getElementById(b.dataset.copy);
+      (navigator.clipboard?navigator.clipboard.writeText(el.textContent):Promise.reject()).then(function(){b.textContent='Copied'},function(){getSelection().selectAllChildren(el);b.textContent='Press Ctrl+C'});
+      setTimeout(function(){b.textContent=label},1600);
+    };
+  });
 
   var script=[
     {k:'h',t:'## Storefront (3 days)',epic:'Storefront'},
