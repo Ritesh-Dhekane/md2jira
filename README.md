@@ -1,6 +1,6 @@
 # md2jira
 
-Create Jira Cloud epics and tickets from a Markdown plan. No dependencies, Node 22 or newer.
+A command-line tool for developers and teams: create Jira Cloud epics and tickets from a Markdown plan. No dependencies, Node 22 or newer.
 
 Docs, an animated demo and a [setup prompt for your coding agent](https://ritesh-dhekane.github.io/md2jira/#prompt): <https://ritesh-dhekane.github.io/md2jira/>
 
@@ -120,3 +120,5 @@ Work on a `feat/…` branch, open a PR into `dev`, then release with a PR from `
 ## License
 
 [MIT](LICENSE)
+
+Author: [Ritesh Dhekane](https://ritesh-dhekane.github.io/)

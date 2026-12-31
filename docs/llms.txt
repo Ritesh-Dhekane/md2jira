@@ -1,0 +1,21 @@
+# md2jira
+
+> Command-line tool that creates Jira Cloud epics and tickets from a Markdown plan.
+
+md2jira is for developers and teams who write their plan in Markdown. A dry run shows what would be created, then --apply creates the epics and tickets. It needs Node 22 or newer and has no dependencies. MIT licensed. Built by Ritesh Dhekane.
+
+## Docs
+
+- [Live page](https://ritesh-dhekane.github.io/md2jira/): docs, animated demo and a setup prompt for a coding agent
+- [README](https://github.com/Ritesh-Dhekane/md2jira/blob/prod/README.md): full documentation
+- [Plan format](https://github.com/Ritesh-Dhekane/md2jira/blob/prod/README.md#plan-format): how to write the Markdown plan
+- [Install](https://github.com/Ritesh-Dhekane/md2jira/blob/prod/README.md#setup): clone the repo, create an API token and config file
+- [Usage](https://github.com/Ritesh-Dhekane/md2jira/blob/prod/README.md#use): commands and options
+
+## Source
+
+- [Repository](https://github.com/Ritesh-Dhekane/md2jira): source code
+
+## Author
+
+- [Ritesh Dhekane](https://ritesh-dhekane.github.io/): full-stack developer in Pune, built this project
