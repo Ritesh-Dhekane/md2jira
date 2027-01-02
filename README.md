@@ -2,6 +2,8 @@
 
 A command-line tool for developers and teams: create Jira Cloud epics and tickets from a Markdown plan. No dependencies, Node 22 or newer.
 
+[![A Markdown plan turning into Jira epics and tickets](docs/demo.gif)](https://ritesh-dhekane.github.io/md2jira/)
+
 Docs, an animated demo and a [setup prompt for your coding agent](https://ritesh-dhekane.github.io/md2jira/#prompt): <https://ritesh-dhekane.github.io/md2jira/>
 
 Write your plan once as Markdown, check it with a dry run, then create every epic and ticket in one go,
